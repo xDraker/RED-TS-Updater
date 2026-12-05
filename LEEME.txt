@@ -1,0 +1,113 @@
+RED-TS UPDATER DESKTOP - PROYECTO EXE AUTÓNOMO
+Versión de proyecto: 1.1.0
+
+QUÉ INCLUYE
+- Aplicación Windows con interfaz gráfica.
+- Selección del Excel base, ZIP de anexos y ruta de salida.
+- Procesamiento de archivos XLSX/XLSM sin Python, sin PowerShell y sin Microsoft Excel instalado.
+- Comparación de horarios, traslados, registros nuevos y registros retirados.
+- Exportación de libro Excel con hojas:
+  1. Horarios RED-TS (hoja original actualizada)
+  2. Control actualización
+  3. Cambios
+
+REQUISITOS PARA USAR EL EXE
+El EXE publicado con el procedimiento de este paquete incluye el runtime .NET:
+- Windows 10/11 de 64 bits.
+- No requiere instalar Python.
+- No requiere instalar .NET Runtime.
+- No requiere Microsoft Excel.
+- No requiere conexión a Internet para ejecutar la aplicación.
+
+REQUISITO PARA COMPILAR
+Para construir el EXE desde el código fuente se necesita:
+- Windows 10/11.
+- Conexión a Internet durante la primera compilación.
+- El BAT intenta usar un .NET 8 SDK existente; si no lo encuentra, descarga el instalador oficial e instala el SDK en una carpeta temporal (no requiere instalación global).
+- Conexión a NuGet para restaurar ClosedXML.
+
+PASOS PARA COMPILAR
+1. Descomprimir todo el paquete en una carpeta.
+2. En Windows, ejecutar COMPILAR-EXE-Windows.bat.
+3. Si no hay .NET SDK, el BAT lo descarga en una carpeta temporal automáticamente. Acepte la descarga si Windows lo solicita.
+4. Esperar que termine la restauración y publicación.
+5. El ejecutable aparecerá en:
+   PUBLICADO\RED-TS-Updater.exe
+
+CÓMO USAR LA APLICACIÓN
+1. Ejecutar RED-TS-Updater.exe.
+2. Seleccionar el Excel base vigente.
+3. Seleccionar el ZIP con los Anexos N°1.
+4. Confirmar la ruta del Excel de salida.
+5. Presionar PROCESAR ACTUALIZACIÓN.
+6. Revisar el resumen y el registro del proceso.
+
+CRITERIOS DE DATOS
+- En los anexos se usa la columna C: Código Usuario servicio. La columna B es Código TS Servicio y no reemplaza ese dato en el Excel consolidado.
+- Los registros de las unidades que vienen en el ZIP son la fuente de actualización.
+- Las unidades que no aparecen en el ZIP se conservan desde el Excel base.
+- Se detectan duplicados usando Unidad + Código Usuario Servicio + Sentido + Tipo Día + Tramo.
+- Los traslados se identifican mediante Código Usuario Servicio + Sentido + Tipo Día + Tramo.
+- Se respeta el formato horario del anexo: si la celda fuente utiliza hh:mm:ss, la salida conserva hh:mm:ss incluso cuando los segundos son :00. Si la fuente utiliza hh:mm, se conserva hh:mm. Las horas se guardan como valores horarios reales de Excel, no como texto.
+
+ALCANCE Y LIMITACIONES
+- Esta versión corrige la asignación de valores a ClosedXML y la extracción de los Excel contenidos en el ZIP.
+- Esta versión está preparada para la estructura de los anexos RED-TS y el Excel base revisados.
+- La aplicación debe probarse en Windows con archivos reales antes de distribuirla como versión productiva.
+- Este entorno de construcción no dispone de .NET SDK ni de Windows, por lo que se entrega el proyecto fuente y el compilador BAT; no se afirma que el EXE binario haya sido compilado aquí.
+- Si el origen cambia de estructura, deberá actualizarse el lector y repetirse la validación.
+
+ARCHIVOS
+- REDTSUpdater\REDTSUpdater.csproj: proyecto .NET.
+- REDTSUpdater\Program.cs: interfaz y motor de actualización.
+- REDTSUpdater\app.manifest: manifiesto de aplicación Windows.
+- COMPILAR-EXE-Windows.bat: publica un EXE autónomo win-x64.
+
+
+ACTUALIZACION 1.0.2
+- El compilador instala el SDK .NET 8 en %%TEMP%%\REDTS-Updater\dotnet para evitar rutas de extraccion demasiado largas.
+- El instalador de .NET se descarga en %%TEMP%%\REDTS-Updater.
+- El ejecutable publicado sigue quedando en la carpeta PUBLICADO del proyecto.
+
+
+ACTUALIZACION 1.0.3
+- Corregido el error de compilación CS0266: la escritura de horas ahora asigna DateTime o texto directamente a ClosedXML, sin usar object.
+- Se mantiene el formato hh:mm:ss cuando corresponde según el anexo de origen.
+
+
+ACTUALIZACION 1.0.4
+- Ajuste visual del botón PROCESAR ACTUALIZACIÓN: mayor altura, texto centrado y margen interno para evitar recortes.
+- Se amplía el tamaño inicial y mínimo de la ventana para mejorar la visualización en pantallas con escalado DPI.
+
+
+ACTUALIZACION 1.0.5
+- El lector reconoce anexos que separan la información en hojas "Servicios" y "Horarios". Para esos libros procesa la hoja "Horarios" y obtiene la vigencia desde "Servicios".
+- Se mantiene la lectura anterior para anexos que contienen los horarios en la primera hoja.
+
+
+ACTUALIZACION 1.0.6
+- Corrección crítica de lectura de unidad: ya no toma el texto "UNIDAD DE SERVICIOS" desde A2; obtiene el número desde D2 de la hoja de metadatos y usa el nombre del archivo como respaldo.
+- Detecta la hoja y fila de encabezados de horarios dinámicamente, tanto anexos nuevos (fila 7) como anexos antiguos (fila 1).
+- Evita contabilizar 1.742 diferencias artificiales por identificación incorrecta de la unidad.
+
+
+ACTUALIZACION 1.0.7
+- Ajuste del ancho de las columnas Hora Inicio y Hora Término para evitar que Excel muestre ######. Se asigna ancho suficiente para hh:mm:ss y se mejoran anchos mínimos de las columnas principales.
+
+
+ACTUALIZACION 1.0.8
+- Restauración explícita del formato original por celda tomando como plantilla la primera fila de datos del Excel base. Conserva bordes, rellenos, fuentes, alineación y formatos numéricos en todas las filas generadas.
+- Se mantiene el ajuste de ancho de columnas de horarios para evitar ######.
+
+
+ACTUALIZACION 1.0.9
+- Corrección definitiva de visualización de horarios: Hora Inicio y Hora Término se guardan como texto literal (hh:mm o hh:mm:ss), evitando que Excel los represente como ###### por formato de celda, configuración regional o ancho de columna.
+- Se conserva el formato de hora recibido desde los anexos y se mantienen los estilos de bordes y presentación del Excel base.
+
+
+ACTUALIZACION 1.1.0
+- Corrección de lectura de segundos: detecta hh:mm:ss también cuando el anexo guarda la hora como texto en formato General.
+- Conserva los segundos aunque sean :00 cuando el formato o el contenido de origen los incluye; conserva además segundos distintos de :00 aunque la celda tenga formato hh:mm.
+- Normaliza la salida a formato de 24 horas (HH:mm o HH:mm:ss), incluso si el anexo utiliza formato AM/PM.
+- La comparación de cambios considera el valor horario real: 05:30 y 05:30:00 no generan una diferencia artificial, pero cualquier diferencia real en segundos sí se detecta.
+- Se mantienen las horas como texto para evitar ###### y se conservan los estilos de la plantilla.
